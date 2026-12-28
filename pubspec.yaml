@@ -1,0 +1,25 @@
+name: badgerbooks
+description: Offline library shell for Windows x64 and Android.
+version: 0.1.0+1
+publish_to: none
+environment:
+  sdk: '3.14.4'
+  flutter: '3.50.4'
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+  flutter_riverpod: 3.5.0
+  go_router: 18.2.1
+  drift: 2.36.0
+  sqlite3: 3.9.4
+  path: 1.9.1
+  path_provider: 2.1.7
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  image: 4.15.1
+flutter:
+  uses-material-design: true
