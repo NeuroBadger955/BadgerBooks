@@ -31,9 +31,59 @@ jobs:
           channel: stable
           flutter-version: '3.50.4'
       - run: flutter --version
-      - run: flutter pub get
-      - name: Record dependency resolution
-        if: runner.os == 'Linux'
-        run: cat pubspec.lock
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run tool/icons.dart --allow-placeholder
       - run: flutter analyze --no-pub
       - run: flutter test --no-pub
+        if: ${{ !cancelled() }}
+      - name: Build internal Android APK
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        env:
+          BADGERBOOKS_INTERNAL: 'true'
+        run: flutter build apk --release --no-pub
+      - name: Check APK manifest and signature
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep "^sdkVersion:'26'" "$RUNNER_TEMP/badging.txt"
+          grep "^package: name='com.neurobadger.badgerbooks.internal'" "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump permissions "$apk" > "$RUNNER_TEMP/permissions.txt"
+          cat "$RUNNER_TEMP/permissions.txt"
+          if grep -Fq android.permission.INTERNET "$RUNNER_TEMP/permissions.txt"; then exit 1; fi
+      - name: Build Windows x64
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: flutter build windows --release --no-pub
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: runner.os == 'Linux'
+        with:
+          name: BadgerBooks-0.1.0-Android-internal
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: runner.os == 'Windows'
+        with:
+          name: BadgerBooks-0.1.0-Windows-x64
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
+      - name: Exercise Windows native storage and UI
+        if: runner.os == 'Windows'
+        run: flutter test integration_test/app_test.dart -d windows --no-pub
+      - name: Enable KVM for Android emulator
+        if: runner.os == 'Linux'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch internal APK on Android 8
+        if: runner.os == 'Linux'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 26
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash tool/android_smoke.sh
