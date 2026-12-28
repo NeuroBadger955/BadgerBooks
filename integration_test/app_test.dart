@@ -20,7 +20,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('English'), findsOneWidget);
     expect(find.text('Русский'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(action, findsOneWidget);
   });

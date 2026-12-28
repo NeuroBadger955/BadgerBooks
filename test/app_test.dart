@@ -19,6 +19,21 @@ class MemoryStore implements PreferenceStore {
 }
 
 void main() {
+  testWidgets('unknown routes offer a way home and do not echo the path', (tester) async {
+    final router = buildRouter(initial: '/secret-book-title');
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(
+      routerConfig: router, locale: locales.first, supportedLocales: locales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Раздел не найден'), findsOneWidget);
+    expect(find.textContaining('secret-book-title'), findsNothing);
+    await tester.tap(find.text('Вернуться в библиотеку'));
+    await tester.pumpAndSettle();
+    expect(find.text('Библиотека'), findsOneWidget);
+  });
+
   testWidgets('phone navigation preserves route and language', (tester) async {
     tester.view.physicalSize = const Size(360, 760);
     tester.view.devicePixelRatio = 1;
@@ -37,10 +52,10 @@ void main() {
     expect(find.text('Diagnostics'), findsOneWidget);
     expect(store.current.language, Language.en);
     expect(store.current.appearance, Appearance.dark);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Library'), findsOneWidget);
   });
