@@ -40,15 +40,17 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart run tool/icons.dart --allow-placeholder
       - run: flutter analyze --no-pub
+      - name: Collect package licenses
+        run: dart run tool/notices.dart
       - run: flutter test --no-pub
         if: ${{ !cancelled() }}
       - name: Build internal Android APK
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         env:
           BADGERBOOKS_INTERNAL: 'true'
-        run: flutter build apk --release --no-pub
+        run: flutter build apk --release
       - name: Check APK manifest and signature
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        if: runner.os == 'Linux'
         run: |
           set -euo pipefail
           apk=build/app/outputs/flutter-apk/app-release.apk
@@ -62,7 +64,7 @@ jobs:
           if grep -Fq android.permission.INTERNET "$RUNNER_TEMP/permissions.txt"; then exit 1; fi
       - name: Build Windows x64
         if: ${{ !cancelled() && runner.os == 'Windows' }}
-        run: flutter build windows --release --no-pub
+        run: flutter build windows --release
       - name: Check Windows x64 release window
         if: runner.os == 'Windows'
         run: |
@@ -83,7 +85,8 @@ jobs:
           }
       - name: Exercise Windows native storage and UI
         if: runner.os == 'Windows'
-        run: flutter test integration_test/app_test.dart -d windows --no-pub
+        timeout-minutes: 10
+        run: flutter test integration_test/app_test.dart -d windows
       - name: Enable KVM for Android emulator
         if: runner.os == 'Linux'
         run: |
@@ -99,8 +102,8 @@ jobs:
           target: google_apis
           disable-animations: true
           script: bash tool/android_smoke.sh
-      - name: Collect package licenses
-        run: dart run tool/notices.dart
+      - name: Ensure builds keep dependency versions
+        run: git diff --exit-code -- pubspec.lock
       - name: Stage Android
         if: runner.os == 'Linux'
         run: |

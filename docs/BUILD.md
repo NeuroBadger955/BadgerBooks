@@ -22,6 +22,8 @@ flutter test --no-pub
 dart run tool/notices.dart
 ```
 
+Не добавлять `--no-pub` к release-сборке после тестов. Flutter 3.50.4 должен заново сформировать список нативных плагинов для режима release, исключив integration_test. После сборки выполнить `git diff --exit-code -- pubspec.lock`.
+
 Команда icons обязательна до первого запуска и после свежего клонирования. Она создаёт ресурсы для обоих клиентов. Без утверждённого оригинала допускается только внутренняя сборка с явно временным значком. Для окончательной иконки см. [правила исходника](../assets/branding/README.md).
 
 ## Android
@@ -33,22 +35,22 @@ dart run tool/notices.dart
 ```powershell
 $env:BADGERBOOKS_INTERNAL = 'true'
 try {
-  flutter build apk --release --no-pub
+  flutter build apk --release
 } finally {
   Remove-Item Env:BADGERBOOKS_INTERNAL
 }
 ```
 
-В Bash используется `BADGERBOOKS_INTERNAL=true flutter build apk --release --no-pub`. Выход — `build/app/outputs/flutter-apk/app-release.apk`. Установка через `adb install build/app/outputs/flutter-apk/app-release.apk` или системный установщик. Внутренний идентификатор `com.neurobadger.badgerbooks.internal`, подпись отладочным ключом машины сборки. Разные запуски CI могут использовать разные ключи. Для такого APK обновление поверх предыдущей установки не гарантируется. Удаление прежнего приложения удаляет локальные настройки.
+В Bash используется `BADGERBOOKS_INTERNAL=true flutter build apk --release`. Выход — `build/app/outputs/flutter-apk/app-release.apk`. Установка через `adb install build/app/outputs/flutter-apk/app-release.apk` или системный установщик. Внутренний идентификатор `com.neurobadger.badgerbooks.internal`, подпись отладочным ключом машины сборки. Разные запуски CI могут использовать разные ключи. Для такого APK обновление поверх предыдущей установки не гарантируется. Удаление прежнего приложения удаляет локальные настройки.
 
-У производственной версии отдельный пакет `com.neurobadger.badgerbooks`. Для неё отключить BADGERBOOKS_INTERNAL, восстановить утверждённый значок без флага, передать через защищённое окружение BADGERBOOKS_STORE_FILE (абсолютный путь вне репозитория), BADGERBOOKS_STORE_PASSWORD, BADGERBOOKS_KEY_ALIAS и BADGERBOOKS_KEY_PASSWORD. Затем `flutter build apk --release --no-pub` и `apksigner verify` для фактического файла. Без ключа обычная release-конфигурация не подставляет отладочный сертификат. Производственные ключи не создавались.
+У производственной версии отдельный пакет `com.neurobadger.badgerbooks`. Для неё отключить BADGERBOOKS_INTERNAL, восстановить утверждённый значок без флага, передать через защищённое окружение BADGERBOOKS_STORE_FILE (абсолютный путь вне репозитория), BADGERBOOKS_STORE_PASSWORD, BADGERBOOKS_KEY_ALIAS и BADGERBOOKS_KEY_PASSWORD. Затем `flutter build apk --release` и `apksigner verify` для фактического файла. Без ключа обычная release-конфигурация не подставляет отладочный сертификат. Производственные ключи не создавались.
 
 ## Windows x64
 
 ```powershell
 flutter run -d windows
-flutter build windows --release --no-pub
-flutter test integration_test/app_test.dart -d windows --no-pub
+flutter build windows --release
+flutter test integration_test/app_test.dart -d windows
 ```
 
 Распаковать всю папку `build/windows/x64/runner/Release` и запускать `BadgerBooks.exe` вместе с DLL и каталогом data. На чистой системе может потребоваться [Microsoft Visual C++ Redistributable x64](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist). Внутренняя сборка без Authenticode. Самостоятельная доставка EXE без остальных файлов не поддерживается.
