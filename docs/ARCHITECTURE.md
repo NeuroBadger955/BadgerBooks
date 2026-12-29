@@ -2,6 +2,10 @@
 
 Этап 01. Один проект Flutter собирается в Android APK с Kotlin Activity и в приложение Windows x64 с C++/Win32 runner. Стек соответствует исходному решению. Нативные точки входа созданы на базе [официальных шаблонов Flutter 3.50.4](https://github.com/flutter/flutter/tree/3.50.4/packages/flutter_tools/templates/app). Код ReadEra и проекты других приложений NeuroBadger не использовались.
 
+## Значок клиента
+
+Единственный исходник — [WebP владельца](../assets/branding/approved.webp). Генератор [tool/icons.dart](../tool/icons.dart) запускается до сборки. Android использует `@mipmap/ic_launcher` для пяти плотностей экрана. В Windows ресурс `IDI_APP_ICON` с идентификатором 101 указывает на многоразмерный ICO. Проверки читают ресурсы из конечных файлов APK и EXE и сверяют их с результатом генератора. Изображение не загружается из сети.
+
 ## Запуск и навигация
 
 1. `lib/main.dart` создаёт ограниченный журнал, устанавливает обработчики Flutter и PlatformDispatcher, передаёт фабрику хранилища виджету Startup.

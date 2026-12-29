@@ -1,6 +1,6 @@
 # Зависимости и распространение
 
-Срез от 28 декабря 2026 года для BadgerBooks 0.1.0+1. Основание — [pubspec.lock](../pubspec.lock), лицензии пакетов pub.dev и условия поставщиков. Для прямых зависимостей доступны обе целевые ОС. Из платформенных пакетов path_provider в сборку каждой ОС включается соответствующая реализация.
+Срез от 29 декабря 2026 года для BadgerBooks 0.1.1+2. Основание — [pubspec.lock](../pubspec.lock), лицензии пакетов pub.dev и условия поставщиков. Для прямых зависимостей доступны обе целевые ОС. Из платформенных пакетов path_provider в сборку каждой ОС включается соответствующая реализация.
 
 ## Состав и обязанности
 
@@ -9,7 +9,7 @@
 - Для [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) передавать лицензию, сохранять применимые уведомления, включая NOTICE при наличии, отмечать изменения в изменённых исходных файлах. Товарные знаки отдельно не лицензируются.
 - [SQLite](https://sqlite.org/copyright.html) опубликована как public domain. [Dart-обёртка sqlite3](https://pub.dev/packages/sqlite3) имеет лицензию MIT. [Drift native](https://drift.simonbinder.eu/platforms/vm/) использует сборочные hooks. Поддерживаются Android и Windows. Не подключены SQLCipher, Android-only движок или отдельный sqlite3_flutter_libs.
 - [Android SDK](https://developer.android.com/studio/terms), Java, Gradle, AGP, Kotlin, Visual Studio и CMake — инструменты сборки. Не поставлять сами SDK с книгочиталкой. У Android-компонентов, вошедших в APK, проверять LICENSE/NOTICE по дереву Gradle. Для Windows учитывать [условия распространения библиотек Microsoft](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files). Внешний установщик Visual C++ Redistributable здесь не распространяется.
-- Временный знак B генерируется проектом для внутренних сборок. Утверждённое изображение, книжные тексты и ассеты ReadEra не включены. Лицензия на исходники самого BadgerBooks владельцем не указана.
+- Утверждённую иконку BadgerBooks предоставил владелец проекта. Файл [approved.webp](../assets/branding/approved.webp) не входит в лицензии сторонних пакетов. Книжные тексты и ассеты ReadEra не включены. Лицензия на исходники самого BadgerBooks владельцем не указана.
 
 ## Контроль комплекта
 

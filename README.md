@@ -1,17 +1,17 @@
 # BadgerBooks
 
-Нативные клиенты NeuroBadger для Android 8+ и Windows 10/11 x64. **Этап 01 · 0.1.0+1 · внутренняя сборка.**
+Нативные клиенты NeuroBadger для Android 8+ и Windows 10/11 x64. **Этап 01 · 0.1.1+2 · внутренняя сборка.**
 
 При старте открывается пустая библиотека. В настройках можно выбрать русский или английский язык, светлое, тёмное или системное оформление. Настройки сохраняются локально. Журнал диагностики копируется только по команде пользователя. Регистрация, реклама и сетевые обращения не предусмотрены.
 
-Импорт и чтение книг ещё не реализованы. Значок с буквой B временный. Этап 02 не начат.
+Импорт и чтение книг ещё не реализованы. В сборке используется [утверждённая иконка с красной закладкой](assets/branding/approved.webp). Этап 02 не начат.
 
 ## Установка и сборка
 
-Внутренние сборки от 28 декабря 2026 года доступны до 27 января 2027 года.
+Внутренние сборки от 29 декабря 2026 года доступны до 28 января 2027 года.
 
-- [BadgerBooks-0.1.0-Android-internal.zip](https://github.com/NeuroBadger955/BadgerBooks/actions/runs/52335028493/artifacts/18066482384)
-- [BadgerBooks-0.1.0-Windows-x64.zip](https://github.com/NeuroBadger955/BadgerBooks/actions/runs/52335028493/artifacts/18064504981)
+- [BadgerBooks-0.1.1-Android-internal.zip](https://github.com/NeuroBadger955/BadgerBooks/actions/runs/52445009004/artifacts/18111589736)
+- [BadgerBooks-0.1.1-Windows-x64.zip](https://github.com/NeuroBadger955/BadgerBooks/actions/runs/52445009004/artifacts/18111449678)
 
 В [GitHub Actions](https://github.com/NeuroBadger955/BadgerBooks/actions/workflows/ci.yml) откройте успешный запуск и его раздел Artifacts. Для скачивания требуется вход в GitHub. На Android извлеките внутренний APK из архива. Подпись тестовая и может меняться между сборками. На Windows распакуйте весь архив перед запуском BadgerBooks.exe.
 
@@ -19,7 +19,7 @@
 
 ```sh
 flutter pub get --enforce-lockfile
-dart run tool/icons.dart --allow-placeholder
+dart run tool/icons.dart
 flutter analyze
 flutter test
 flutter devices
