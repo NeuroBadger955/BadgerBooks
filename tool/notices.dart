@@ -7,7 +7,7 @@ Future<void> main() async {
   final config = File('.dart_tool/package_config.json');
   final data = jsonDecode(await config.readAsString()) as Map<String, dynamic>;
   final packages = (data['packages'] as List<dynamic>).cast<Map<String, dynamic>>();
-  final output = StringBuffer('BadgerBooks 0.1.0\n\n');
+  final output = StringBuffer('BadgerBooks 0.1.1\n\n');
   output.writeln('Flutter, Dart SDK packages and native runner templates');
   output.writeln(await File('docs/licenses/Flutter.txt').readAsString());
   output.writeln(await File('docs/licenses/Dart.txt').readAsString());

@@ -63,7 +63,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             title: Text(s.licenses), leading: const Icon(Icons.description_outlined),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => showLicensePage(context: context, applicationName: 'BadgerBooks',
-              applicationVersion: '0.1.0'),
+              applicationVersion: '0.1.1'),
           ),
         ]),
       ))),

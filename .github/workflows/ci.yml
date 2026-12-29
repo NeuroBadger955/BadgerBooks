@@ -38,7 +38,10 @@ jobs:
           flutter-version: '3.50.4'
       - run: flutter --version
       - run: flutter pub get --enforce-lockfile
-      - run: dart run tool/icons.dart --allow-placeholder
+      - name: Verify the approved icon source
+        shell: bash
+        run: echo 'fee4d02f87186c30925f32c8b04b1f1433a6f77d8830b780d3cc348be114db84  assets/branding/approved.webp' | sha256sum --check -
+      - run: dart run tool/icons.dart
       - run: flutter analyze --no-pub
       - name: Collect package licenses
         run: dart run tool/notices.dart
@@ -59,12 +62,16 @@ jobs:
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
           grep "^sdkVersion:'26'" "$RUNNER_TEMP/badging.txt"
           grep "^package: name='com.neurobadger.badgerbooks.internal'" "$RUNNER_TEMP/badging.txt"
+          dart run tool/verify_apk_icons.dart "$apk" "$RUNNER_TEMP/badging.txt"
           "$tools/aapt" dump permissions "$apk" > "$RUNNER_TEMP/permissions.txt"
           cat "$RUNNER_TEMP/permissions.txt"
           if grep -Fq android.permission.INTERNET "$RUNNER_TEMP/permissions.txt"; then exit 1; fi
       - name: Build Windows x64
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: flutter build windows --release
+      - name: Verify all seven icon resources in the Windows executable
+        if: runner.os == 'Windows'
+        run: python tool/verify_windows_icon.py build/windows/x64/runner/Release/BadgerBooks.exe
       - name: Check Windows x64 release window
         if: runner.os == 'Windows'
         run: |
@@ -108,7 +115,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           mkdir -p build/distribution
-          cp build/app/outputs/flutter-apk/app-release.apk build/distribution/BadgerBooks-0.1.0-internal.apk
+          cp build/app/outputs/flutter-apk/app-release.apk build/distribution/BadgerBooks-0.1.1-internal.apk
           cp build/THIRD_PARTY_NOTICES.txt build/distribution/
       - name: Stage Windows x64
         if: runner.os == 'Windows'
@@ -118,7 +125,7 @@ jobs:
           Copy-Item build/THIRD_PARTY_NOTICES.txt build/distribution
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: BadgerBooks-0.1.0-${{ runner.os == 'Windows' && 'Windows-x64' || 'Android-internal' }}
+          name: BadgerBooks-0.1.1-${{ runner.os == 'Windows' && 'Windows-x64' || 'Android-internal' }}
           path: build/distribution/
           if-no-files-found: error
           retention-days: 30

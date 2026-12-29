@@ -2,20 +2,69 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
-// A neutral temporary "B" for internal builds only. This is not brand art.
-img.Image temporary() {
-  final tile = img.Image(width: 256, height: 256, numChannels: 4);
-  img.fill(tile, color: img.ColorRgba8(68, 72, 81, 255));
-  const rows = ['11110','10001','10001','11110','10001','10001','11110'];
-  for (var y = 0; y < 7; y++) {
-    for (var x = 0; x < 5; x++) {
-      if (rows[y][x] == '1') {
-        img.fillRect(tile, x1: 78 + x*20, y1: 58 + y*20, x2: 97 + x*20,
-          y2: 77 + y*20, color: img.ColorRgba8(255,255,255,255));
+const sourcePath = 'assets/branding/approved.webp';
+const android = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192};
+
+img.Image readApproved() {
+  final source = img.decodeImage(File(sourcePath).readAsBytesSync());
+  if (source == null || source.width != 1254 || source.height != 1254 ||
+      source.numChannels != 4) {
+    throw const FormatException('Expected the approved 1254 px RGBA artwork');
+  }
+  return source;
+}
+
+// Each row of this rounded tile is one continuous span. Ignore only
+// exterior low-alpha pixels (a faint checkerboard in the source margin).
+// Leave a pixel of antialiasing on each edge, keep all interior pixels.
+img.Image tile(img.Image art) {
+  final out = img.Image(width: art.width, height: art.height, numChannels: 4);
+  for (var y = 0; y < art.height; y++) {
+    var left = 0;
+    var right = art.width - 1;
+    while (left <= right && art.getPixel(left, y).a < 128) {
+      left++;
+    }
+    if (left > right) continue;
+    while (right > left && art.getPixel(right, y).a < 128) {
+      right--;
+    }
+    for (var x = left > 0 ? left - 1 : 0; x <= right + 1 && x < art.width; x++) {
+      out.setPixel(x, y, art.getPixel(x, y));
+    }
+  }
+  return out;
+}
+
+// Average premultiplied colors so transparent pixels cannot produce a
+// dark fringe. Work from the master at every size, never from a thumbnail.
+img.Image resize(img.Image source, int side) {
+  final result = img.Image(width: side, height: side, numChannels: 4);
+  final scale = source.width / side;
+  for (var y = 0; y < side; y++) {
+    final y0 = (y * scale).round();
+    final y1 = ((y + 1) * scale).round();
+    for (var x = 0; x < side; x++) {
+      final x0 = (x * scale).round();
+      final x1 = ((x + 1) * scale).round();
+      var a = 0, r = 0, g = 0, b = 0;
+      for (var sy = y0; sy < y1; sy++) {
+        for (var sx = x0; sx < x1; sx++) {
+          final p = source.getPixel(sx, sy);
+          final alpha = p.a.toInt();
+          a += alpha;
+          r += p.r.toInt() * alpha;
+          g += p.g.toInt() * alpha;
+          b += p.b.toInt() * alpha;
+        }
+      }
+      if (a > 0) {
+        result.setPixelRgba(x, y, (r / a).round(), (g / a).round(),
+            (b / a).round(), (a / ((x1 - x0) * (y1 - y0))).round());
       }
     }
   }
-  return tile;
+  return result;
 }
 
 void writeAsset(String path, List<int> bytes) {
@@ -33,7 +82,7 @@ Uint8List ico(img.Image source) {
   final payload = BytesBuilder();
   for (var i = 0; i < sizes.length; i++) {
     final side = sizes[i];
-    final png = img.encodePng(img.copyResize(source, width: side, interpolation: img.Interpolation.average));
+    final png = img.encodePng(resize(source, side));
     final offset = 6 + 16 * i;
     header.setUint8(offset, side % 256);
     header.setUint8(offset + 1, side % 256);
@@ -46,26 +95,14 @@ Uint8List ico(img.Image source) {
   return (BytesBuilder()..add(header.buffer.asUint8List())..add(payload.takeBytes())).takeBytes();
 }
 
-void main(List<String> args) {
-  final approved = File('assets/branding/approved.png');
-  final img.Image source;
-  if (approved.existsSync()) {
-    final decoded = img.decodePng(approved.readAsBytesSync());
-    if (decoded == null || decoded.width != decoded.height || decoded.width < 256) {
-      throw const FormatException('Expected a square PNG of at least 256 px');
-    }
-    source = decoded;
-  } else {
-    if (!args.contains('--allow-placeholder')) {
-      throw StateError('Approved PNG is missing. Internal builds may use --allow-placeholder.');
-    }
-    stdout.writeln('TEMPORARY ICON: neutral B');
-    source = temporary();
-  }
-  const android = {'mdpi':48, 'hdpi':72, 'xhdpi':96, 'xxhdpi':144, 'xxxhdpi':192};
+void main() {
+  final master = tile(readApproved());
   for (final entry in android.entries) {
-    final icon = img.copyResize(source, width: entry.value, interpolation: img.Interpolation.average);
-    writeAsset('android/app/src/main/res/mipmap-${entry.key}/ic_launcher.png', img.encodePng(icon));
+    writeAsset(
+      'android/app/src/main/res/mipmap-${entry.key}/ic_launcher.png',
+      img.encodePng(resize(master, entry.value)),
+    );
   }
-  writeAsset('windows/runner/resources/app_icon.ico', ico(source));
+  writeAsset('windows/runner/resources/app_icon.ico', ico(master));
+  stdout.writeln('Approved book icon: 5 Android PNGs and 7 Windows ICO frames');
 }
